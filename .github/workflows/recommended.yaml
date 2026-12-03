@@ -45,7 +45,7 @@ jobs:
           # renovate: datasource=github-releases depName=cli/cli
           GH_VERSION: "2.106.0"
           # renovate: datasource=npm depName=@nozomiishii/commitlint-config
-          COMMITLINT_CONFIG_VERSION: "2.8.1"
+          COMMITLINT_CONFIG_VERSION: "2.8.2"
           # renovate: datasource=github-releases depName=kjanat/actionlint
           ACTIONLINT_VERSION: "1.17.1"
         with:
