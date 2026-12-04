@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.5.3](https://github.com/nozomiishii/workflows/compare/v4.5.2...v4.5.3) (2026-12-04)
+
+
+### Miscellaneous
+
+* add pull request template ([#211](https://github.com/nozomiishii/workflows/issues/211)) ([4c7acfe](https://github.com/nozomiishii/workflows/commit/4c7acfe9901b3660f80dd94a008a71aa7f6afe8d))
+* update 1password/op docker tag to v2.43.0 ([#215](https://github.com/nozomiishii/workflows/issues/215)) ([ae19517](https://github.com/nozomiishii/workflows/commit/ae1951705e3c15a5d9c98686042c85bfe09e08b4))
+* update dependency @nozomiishii/commitlint-config to v2.8.2 ([#212](https://github.com/nozomiishii/workflows/issues/212)) ([4f66718](https://github.com/nozomiishii/workflows/commit/4f66718221fda4c862a6041b9fb215af1299fa19))
+* update dependency astral-sh/uv to v0.13.10 ([#207](https://github.com/nozomiishii/workflows/issues/207)) ([a387ff5](https://github.com/nozomiishii/workflows/commit/a387ff528302f486708312d7db56ef0b07028bd7))
+* update dependency astral-sh/uv to v0.13.11 ([#214](https://github.com/nozomiishii/workflows/issues/214)) ([bc1cef9](https://github.com/nozomiishii/workflows/commit/bc1cef9e540d142970acf51cba6a5060d40c5b96))
+* update dependency cli/cli to v2.106.0 ([#209](https://github.com/nozomiishii/workflows/issues/209)) ([279cb7e](https://github.com/nozomiishii/workflows/commit/279cb7e56e8866819b28942b99228589cf920b3f))
+* update jdx/mise-action action to v5.4.0 ([#210](https://github.com/nozomiishii/workflows/issues/210)) ([2e82ea7](https://github.com/nozomiishii/workflows/commit/2e82ea75b042cd2428968b0c90e6923e4a010cce))
+* update jdx/mise-action action to v5.5.0 ([#216](https://github.com/nozomiishii/workflows/issues/216)) ([3a42ece](https://github.com/nozomiishii/workflows/commit/3a42ece000a5b1cd227ea74749463609719f8a03))
+* update node.js to v26.14.0 ([#213](https://github.com/nozomiishii/workflows/issues/213)) ([1f9aeb1](https://github.com/nozomiishii/workflows/commit/1f9aeb1a14d17161b6547a4ed78fa27eab7c1428))
+
 ## [4.5.2](https://github.com/nozomiishii/workflows/compare/v4.5.1...v4.5.2) (2026-11-26)
 
 
