@@ -39,7 +39,7 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         env:
           # renovate: datasource=node-version depName=node
-          NODE_VERSION: "26.13.1"
+          NODE_VERSION: "26.14.0"
           # renovate: datasource=github-releases depName=astral-sh/uv
           UV_VERSION: "0.13.10"
           # renovate: datasource=github-releases depName=cli/cli
