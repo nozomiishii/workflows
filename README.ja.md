@@ -57,6 +57,10 @@ jobs:
 uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha>  # v4.0.0
 ```
 
+## ドキュメント
+
+ワークフローの設計方針や個別の判断は [docs/README.md](docs/README.md) にまとめています。
+
 ## ライセンス
 
 MIT

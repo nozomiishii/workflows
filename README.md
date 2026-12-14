@@ -57,6 +57,10 @@ Versions follow [Conventional Commits](https://www.conventionalcommits.org/) + [
 uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha>  # v4.0.0
 ```
 
+## Docs
+
+Workflow design notes and decisions are collected in [docs/README.md](docs/README.md) (Japanese).
+
 ## License
 
 MIT
