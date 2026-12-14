@@ -20,7 +20,7 @@ defaults:
 
 jobs:
   # 全チェックを 1 job の step として直列実行する Preset workflow。
-  # 設計 (課金・`!cancelled()`・required 集約) は docs/authoring-workflows.md を参照。
+  # 設計 (課金・`!cancelled()`・required 集約) は docs/workflowの書き方.md を参照。
   required:
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10

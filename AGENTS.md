@@ -4,10 +4,7 @@
 
 ## ドキュメントの入口
 
-| テーマ | 参照先 |
-| --- | --- |
-| 命名規則・`.github/zizmor.yaml` 書式・追加手順 | [docs/authoring-workflows.md](docs/authoring-workflows.md) |
-| `recommended.yaml` の設計理由・制約 | [docs/recommended.yamlの設計.md](docs/recommended.yamlの設計.md) |
+ワークフローの書き方や設計判断の全体マップは [docs/README.md](docs/README.md) にある。
 
 ## ワークフローの 3 層構造
 
@@ -21,4 +18,4 @@ GitHub Actions は `.github/workflows/` 配下にサブディレクトリを持�
 
 ## Job 命名規則
 
-reusable workflow の check 名は `<caller-job-name> / <reusable-inner-job-name>` に合成され、branch protection の `required_status_checks` に影響する。命名ルールの詳細は [docs/authoring-workflows.md](docs/authoring-workflows.md) を参照する。
+reusable workflow の check 名は `<caller-job-name> / <reusable-inner-job-name>` に合成され、branch protection の `required_status_checks` に影響する。命名ルールの詳細は [docs/workflowの書き方.md](docs/workflowの書き方.md) を参照する。
