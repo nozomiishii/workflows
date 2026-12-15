@@ -24,7 +24,7 @@ A preset that runs common checks in a single `recommended / required` job. Calle
 | --- | --- | --- |
 | PR title validation | `pull_request` | Auto-formats `Revert "..."` titles and checks Conventional Commits with [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) |
 | Secret scan | Always | Scans the repository with `@secretlint/quick-start` |
-| Markdown lint | Always | Checks tracked `.md` files with [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config), excluding `**/CHANGELOG.md` and symlinks. Honors `.remarkrc.js`, `.remarkrc.mjs`, and `.remarkignore` when present |
+| Markdown lint | Always | Checks tracked `.md` files with [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config), excluding symlinks. Honors `.remarkrc.js` and `.remarkignore` when present |
 | Workflow lint | `pull_request` when `.github/**/*.{yaml,yml,sh}` changes | Checks syntax and audits security with `actionlint`, `shellcheck`, and `zizmor` |
 
 Runs on `ubuntu-slim` by default. Pass `with: { runs-on: self-hosted }` for private repositories using self-hosted runners. Keep the default GitHub-hosted runner in public repositories per [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).

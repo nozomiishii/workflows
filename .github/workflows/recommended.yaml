@@ -64,6 +64,8 @@ jobs:
             "npm:@nozomiishii/commitlint-config" = { version = "${{ env.COMMITLINT_CONFIG_VERSION }}", allow_low_downloads = true }
             "github:kjanat/actionlint" = "${{ env.ACTIONLINT_VERSION }}"
 
+      # checkout されるのは caller リポジトリのみのため、このリポジトリの
+      # .github/scripts/*.sh と .github/zizmor.yaml を workspace 外の RUNNER_TEMP へ展開する
       - name: Fetch workflow assets
         if: ${{ !cancelled() }}
         env:

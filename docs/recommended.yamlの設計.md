@@ -39,7 +39,7 @@ RUNNER_TEMP/
 
 workspace の親ディレクトリ/
   ├─ node_modules         ← remark 実行中のみ張るシンボリックリンク
-  └─ .remarkrc.mjs        ← caller に設定が無いときの既定プリセット
+  └─ .remarkrc.js         ← caller に設定が無いときの既定プリセット
 
 workspace/                ← caller リポジトリ
 ```
@@ -62,16 +62,15 @@ workspace/                ← caller リポジトリ
 
 ## Markdown 検証の制約
 
-caller 側に設定ファイルや `node_modules` が無くても動き、`.remarkrc.js` や `.remarkrc.mjs` によるルール上書きもそのまま効く構造にする。
+caller 側に設定ファイルや `node_modules` が無くても動き、`.remarkrc.js` によるルール上書きもそのまま効く構造にする。
 
-- `git ls-files` で Git 管理下の全 `.md` を対象にし、Release Please 生成の `**/CHANGELOG.md` とシンボリックリンクは除外する。
+- `git ls-files` で Git 管理下の全 `.md` を対象にし、シンボリックリンクは除外する。
   - PR の変更差分だけに絞らないのは、Renovate による workflow 更新 PR 自体でリポジトリ全体の既存違反を検知するため。
 - `RUNNER_TEMP` の `npx --package` で `remark-cli` と `@nozomiishii/remark-config` を同じ `node_modules` に揃え、workspace の親へリンクする。
   - mise の npm backend はパッケージごとに `node_modules` が分かれるため、ESM の `import` 解決には使えない。
-- `--rc-path` は渡さず、親ディレクトリの `.remarkrc.mjs` をフォールバックにする。
+- `--rc-path` は渡さず、親ディレクトリの `.remarkrc.js` をフォールバックにする。
   - `--rc-path` を付けると caller のサブフォルダ `.remarkrc.js` で無効化したルールまで再適用されてしまう。
-  - caller の設定ファイルから参照できるのは `@nozomiishii/remark-config` のエクスポートのみで、caller の `devDependencies` はインストールしない。
-  - caller の `package.json` が `"type": "commonjs"` の場合に上書き設定を置くときは `.remarkrc.mjs` を使う。
+  - caller の `.remarkrc.js` から参照できるのは `@nozomiishii/remark-config` のエクスポートのみで、caller の `devDependencies` はインストールしない。
 - `--silently-ignore` を付けて実行する。
   - `.remarkignore` 対象ファイルを引数に渡したときにエラーで落ちるのを防ぐ。
 
