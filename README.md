@@ -19,13 +19,15 @@ Reusable GitHub Actions workflows shared across nozomiishii projects.
 
 ### `recommended`
 
-The recommended entry point: runs PR title validation, secret scan, and workflow lint (actionlint + zizmor) in one `ubuntu-slim` job. GitHub Actions bills per job with per-minute rounding, so sub-minute checks split across workflows multiply billable minutes; this preset reports a single required check (`recommended / required`) instead. Each check step runs with `if: ${{ !cancelled() }}`, so one failing check doesn't hide the others' findings.
+The recommended entry point: runs PR title validation, secret scan, Markdown lint, and workflow lint (actionlint + zizmor) in one `ubuntu-slim` job. GitHub Actions bills per job with per-minute rounding, so sub-minute checks split across workflows multiply billable minutes; this preset reports a single required check (`recommended / required`) instead. Each check step runs with `if: ${{ !cancelled() }}`, so one failing check doesn't hide the others' findings.
 
-PR title validation lints the title with the config bundled in [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config). The workflow installs that package's `nozo-commitlint` CLI at a pinned version and runs it without `--config`, so the caller repo needs no `commitlint.config.ts`, no `package.json`, and no `node_modules` — a repo with nothing but workflow files passes the check. Rules live in a single place, and a rule change reaches callers when they bump the workflow ref.
+PR title validation lints the title with the config bundled in [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config). The workflow installs that package's `nozo-commitlint` CLI at a pinned version and runs it without `--config`, so the caller repo needs no `commitlint.config.ts`, no `package.json`, and no `node_modules` (a repo with nothing but workflow files passes the check). Rules live in a single place, and a rule change reaches callers when they bump the workflow ref.
 
-On `push` / `workflow_dispatch` events only the secret scan runs — PR title validation and workflow lint are gated to `pull_request` events.
+Markdown lint checks tracked `.md` files (excluding `**/CHANGELOG.md` and symlinks) with [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config). Callers need no `.remarkrc.js` or `node_modules`, while root or subfolder `.remarkrc.js` overrides (configuring `@nozomiishii/remark-config` rules) and `.remarkignore` are still honored when present.
 
-The job runs on `ubuntu-slim` by default. Callers can override the runner label with the `runs-on` input (e.g. `with: { runs-on: self-hosted }`). Keep the default GitHub-hosted runner in public repos — GitHub [discourages self-hosted runners on public repositories](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
+On `push` / `workflow_dispatch` events, secret scan and Markdown lint run; PR title validation and workflow lint are gated to `pull_request` events.
+
+The job runs on `ubuntu-slim` by default. Callers can override the runner label with the `runs-on` input (e.g. `with: { runs-on: self-hosted }`). Keep the default GitHub-hosted runner in public repos, as GitHub [discourages self-hosted runners on public repositories](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
 
 ```yaml
 name: recommended
