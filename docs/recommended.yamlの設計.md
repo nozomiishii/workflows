@@ -24,7 +24,7 @@ aliases:
 
 caller リポジトリの Node 設定や構成ファイルに依存せず、1 箇所のルールで安定して検査できるようにしています。
 
-- 設定の正本は [nozomiishii/configs](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) に置き、`--config` や `-g` を渡さず同梱 config で検査します。
+- 設定は [nozomiishii/configs](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) に置き、`--config` や `-g` を渡さず同梱 config で検査します。
 - `npx` ではなく mise の npm backend（`npm:@nozomiishii/commitlint-config`）で入れて実行します。
   - caller の `devEngines` / `engines` と runner の Node バージョン差で落ちるのを防ぐためです。
 - mise のツール設定に `allow_low_downloads = true` を渡します。
