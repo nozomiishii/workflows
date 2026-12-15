@@ -12,22 +12,22 @@
 </div>
 <br>
 
-
-nozomiishii の各プロジェクトで共有する、再利用可能な GitHub Actions workflow 集です。
+nozomiishii の各リポジトリで共有する GitHub Actions の reusable workflow 集。
 
 ## 利用可能な workflow
 
 ### `recommended`
 
-推奨のエントリポイント: PR title 検証・secret scan・Markdown lint・workflow lint(actionlint + zizmor)を1つの `ubuntu-slim` ジョブで実行します。GitHub Actions の課金はジョブごとに分単位で切り上げられるため、1分未満のチェックを workflow ごとに分けると課金だけが積み上がります。このプリセットは required check を `recommended / required` の1つに集約します。各チェック step は `if: ${{ !cancelled() }}` 付きで、1つのチェックが失敗しても他のチェックの指摘は隠れません。
+共通チェックを 1 ジョブの `recommended / required` にまとめて実行するプリセット。呼び出し側のリポジトリに設定ファイルや `package.json`・`node_modules` を置く必要はなく、workflow ファイルだけで動く。
 
-PR title 検証は [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) の同梱 config でタイトルを lint します。workflow 側が同 package の `nozo-commitlint` CLI を version 固定で install し、`--config` を渡さずに実行するため、caller 側に `commitlint.config.ts` も `package.json` も `node_modules` も要りません(workflow ファイルしか無い repo でも通ります)。ルールは 1 箇所にあり、ルール変更は caller が workflow ref を上げた時点で反映されます。
+| チェック | 実行タイミング | 内容 |
+| --- | --- | --- |
+| PR タイトル検証 | `pull_request` | `Revert "..."` の自動変換と [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) による Conventional Commits 検査 |
+| 秘密情報スキャン | 常時 | `@secretlint/quick-start` によるリポジトリ全体の検査 |
+| Markdown 検証 | 常時 | [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) による Git 管理下の `.md` 検査。`**/CHANGELOG.md` とシンボリックリンクは除外し、`.remarkrc.js`・`.remarkrc.mjs`・`.remarkignore` があれば反映される |
+| workflow 検証 | `pull_request` で `.github/**/*.{yaml,yml,sh}` 変更時 | `actionlint`・`shellcheck`・`zizmor` による構文検査とセキュリティ監査 |
 
-Markdown lint は [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) で Git 管理下の `.md` ファイル(`**/CHANGELOG.md` とシンボリックリンクを除く)を検査します。caller 側に `.remarkrc.js` や `node_modules` を置かなくても既定プリセットで動き、ルートやサブフォルダの `.remarkrc.js`（`@nozomiishii/remark-config` のルール設定）や `.remarkignore` がある場合はそちらも反映されます。
-
-`push` / `workflow_dispatch` イベントでは secret scan と Markdown lint が走り、PR title 検証と workflow lint は `pull_request` イベント限定です。
-
-ジョブはデフォルトで `ubuntu-slim` で実行されます。`runs-on` input で runner label を変更できます(例: `with: { runs-on: self-hosted }`)。public repo では GitHub が [self-hosted runner の使用を非推奨としている](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners)ため、デフォルトの GitHub-hosted runner を維持してください。
+既定の実行環境は `ubuntu-slim`。private リポジトリで self-hosted runner を使う場合は `with: { runs-on: self-hosted }` を渡す。public リポジトリでは [GitHub のセキュリティガイド](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners)に従い、既定の GitHub-hosted runner を使う。
 
 ```yaml
 name: recommended
@@ -38,30 +38,30 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 concurrency:
-  # action ごとに分け、同じ commit の edited と synchronize の run が cancel し合わないようにする
+  # action ごとに分け、同じ commit の edited と synchronize が互いをキャンセルしないようにする
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action }}
   cancel-in-progress: true
 permissions: {}
 jobs:
   recommended:
     permissions:
-      contents: read # actions/checkout に必要
-      pull-requests: write # write: revert PR タイトルの自動変換, read: PR タイトルの取得 / PR ファイル一覧の取得 (dorny/paths-filter)
-      actions: read # zizmor persona audits と referenced_workflows の解決に必要
+      contents: read # actions/checkout
+      pull-requests: write # write: Revert PR タイトルの変換, read: PR タイトルと変更ファイルの取得
+      actions: read # zizmor 監査に必要
     uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
 ```
 
 ## バージョニング
 
-バージョンは [Conventional Commits](https://www.conventionalcommits.org/) と [Release Please](https://github.com/googleapis/release-please) に従います。caller 側は SHA で固定し、末尾コメントにタグ名を残しておくと Renovate がアップグレードを提案してくれます:
+[Conventional Commits](https://www.conventionalcommits.org/) と [Release Please](https://github.com/googleapis/release-please) でリリースする。呼び出し側はコミット SHA で固定し、末尾コメントにタグ名を添えると Renovate が更新 PR を作成する。
 
 ```yaml
-uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha>  # v4.0.0
+uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # v4.0.0
 ```
 
 ## ドキュメント
 
-ワークフローの設計方針や個別の判断は [docs/README.md](docs/README.md) にまとめています。
+設計方針や各ツールの制約は [docs/README.md](docs/README.md) を参照。
 
 ## ライセンス
 

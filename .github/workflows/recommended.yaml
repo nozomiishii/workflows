@@ -20,14 +20,14 @@ defaults:
 
 jobs:
   # 全チェックを 1 job の step として直列実行する Preset workflow。
-  # 設計 (課金・`!cancelled()`・required 集約) は docs/workflowの書き方.md を参照。
+  # 設計は docs/workflowの書き方.md と docs/recommended.yamlの設計.md を参照。
   required:
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: write # write: format revert PR titles, read: fetch PR titles / list PR files (dorny/paths-filter)
-      actions: read # required by zizmor persona audits and referenced_workflows resolution
+      actions: read # required by zizmor persona audits
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,6 +44,8 @@ jobs:
           UV_VERSION: "0.13.15"
           # renovate: datasource=github-releases depName=cli/cli
           GH_VERSION: "2.107.0"
+          # renovate: datasource=github-releases depName=koalaman/shellcheck
+          SHELLCHECK_VERSION: "0.12.0"
           # renovate: datasource=npm depName=@nozomiishii/commitlint-config
           COMMITLINT_CONFIG_VERSION: "2.9.0"
           # renovate: datasource=github-releases depName=kjanat/actionlint
@@ -57,17 +59,31 @@ jobs:
             node = "${{ env.NODE_VERSION }}"
             uv = "${{ env.UV_VERSION }}"
             gh = "${{ env.GH_VERSION }}"
+            shellcheck = "${{ env.SHELLCHECK_VERSION }}"
             # 個人パッケージは aube のダウンロード数ゲートに掛かり、runner では確認プロンプトが user aborted になる
             "npm:@nozomiishii/commitlint-config" = { version = "${{ env.COMMITLINT_CONFIG_VERSION }}", allow_low_downloads = true }
             "github:kjanat/actionlint" = "${{ env.ACTIONLINT_VERSION }}"
+
+      - name: Fetch workflow assets
+        if: ${{ !cancelled() }}
+        env:
+          WORKFLOW_REPO: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid workflow SHA: ${WORKFLOW_SHA}" >&2
+            exit 1
+          fi
+          rm -rf "${RUNNER_TEMP}/workflows"
+          mkdir -p "${RUNNER_TEMP}/workflows"
+          curl -sSfL --retry 3 "https://codeload.github.com/${WORKFLOW_REPO}/tar.gz/${WORKFLOW_SHA}" \
+            | tar -xz -C "${RUNNER_TEMP}/workflows" --strip-components=1
 
       # ----------------------------------------------------------------
       # pull-request
       # ----------------------------------------------------------------
 
-      # GitHub の Revert ボタンが生成する Revert "..." 形式を conventional commits に変換する。
-      # GitHub 側にテンプレート変更機能はない: https://github.com/orgs/community/discussions/121757
-      #   Revert "feat: add something" → revert: "feat: add something"
       - name: Format revert PR title
         if: ${{ !cancelled() && github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, 'Revert "') }}
         env:
@@ -75,9 +91,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
-        run: |
-          new_title="revert: ${PR_TITLE#Revert }"
-          gh pr edit "$PR_NUMBER" --title "$new_title" --repo "$REPO"
+        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/format-revert-pr-title.sh"
 
       - name: Validate PR title
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
@@ -85,37 +99,23 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
-        run: |
-          pr_title=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json title --jq .title)
-          printf '%s' "${pr_title}" | nozo-commitlint \
-            --help-url https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config \
-            --verbose
+        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/validate-pr-title.sh"
 
       # ----------------------------------------------------------------
       # secret-scan
       # ----------------------------------------------------------------
 
-      # https://github.com/secretlint/secretlint
-      #
-      # To run locally, execute the following command:
-      # npx --yes @secretlint/quick-start "**/*"
       - name: Run secretlint
         if: ${{ !cancelled() }}
         env:
           # renovate: datasource=npm depName=@secretlint/quick-start
           SECRETLINT_VERSION: "14.0.0"
-        # npx は cwd の package.json を読むため、caller repo の devEngines / engines が
-        # runner の Node と一致しないと scan 前に落ちる。install と binary の解決は
-        # RUNNER_TEMP で行い、scan だけ workspace で実行する
-        run: |
-          bin=$(cd "${RUNNER_TEMP}" && npx --yes --package "@secretlint/quick-start@${SECRETLINT_VERSION}" -c 'command -v quick-start')
-          "${bin}" "**/*"
+        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-secretlint.sh"
 
       # ----------------------------------------------------------------
       # markdown
       # ----------------------------------------------------------------
 
-      # https://github.com/nozomiishii/configs/tree/main/packages/remark-config
       - name: Run remark
         if: ${{ !cancelled() }}
         env:
@@ -123,44 +123,7 @@ jobs:
           REMARK_CLI_VERSION: "12.0.1"
           # renovate: datasource=npm depName=@nozomiishii/remark-config
           REMARK_CONFIG_VERSION: "2.9.0"
-        # RUNNER_TEMP で解決した node_modules と既定 .remarkrc.mjs を workspace の親に置くことで、
-        # caller の devEngines / engines との衝突を避けつつ、caller 側に設定や node_modules が
-        # 無くても動き、.remarkrc.js の上書きと ESM import 解決も効かせる
-        run: |
-          set -euo pipefail
-          files=()
-          while IFS= read -r -d '' file; do
-            if [[ -f "${file}" && ! -L "${file}" ]]; then
-              files+=("${file}")
-            fi
-          done < <(git ls-files -z '*.md' ':(exclude)CHANGELOG.md' ':(exclude)**/CHANGELOG.md')
-          if (( ${#files[@]} == 0 )); then
-            exit 0
-          fi
-          bin=$(
-            cd "${RUNNER_TEMP}" && npx --yes \
-              --package "remark-cli@${REMARK_CLI_VERSION}" \
-              --package "@nozomiishii/remark-config@${REMARK_CONFIG_VERSION}" \
-              -c 'command -v remark'
-          )
-          pkg_node_modules="$(dirname "$(dirname "${bin}")")"
-          parent_dir="$(dirname "$PWD")"
-          marker="${parent_dir}/.nozo-remark-managed"
-          cleanup() {
-            if [[ -f "${marker}" ]]; then
-              rm -f "${parent_dir}/node_modules" "${parent_dir}/.remarkrc.mjs" "${marker}"
-            fi
-          }
-          trap cleanup EXIT
-          cleanup
-          if [[ -e "${parent_dir}/node_modules" || -L "${parent_dir}/node_modules" || -e "${parent_dir}/.remarkrc.mjs" ]]; then
-            echo "Unexpected pre-existing node_modules or .remarkrc.mjs in ${parent_dir}" >&2
-            exit 1
-          fi
-          touch "${marker}"
-          ln -sn "${pkg_node_modules}" "${parent_dir}/node_modules"
-          printf 'export { default } from "@nozomiishii/remark-config";\n' > "${parent_dir}/.remarkrc.mjs"
-          "${bin}" --silently-ignore --no-stdout --quiet "${files[@]}"
+        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-remark.sh"
 
       # ----------------------------------------------------------------
       # github-actions
@@ -174,37 +137,21 @@ jobs:
           filters: |
             src:
               - '.github/**/*.yaml'
+              - '.github/**/*.yml'
+              - '.github/**/*.sh'
 
-      # https://github.com/kjanat/actionlint
-      #
-      # To run locally, execute the following command:
-      # docker run --rm -v "$(pwd):$(pwd)" -w "$(pwd)" ghcr.io/kjanat/actionlint:latest
       - name: Run actionlint
         if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
         run: actionlint -color
 
-      - name: Fetch shared zizmor config
-        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' && hashFiles('.github/zizmor.yaml') == '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          sha=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            --jq '[.referenced_workflows[] | select(.path | startswith("nozomiishii/workflows/.github/workflows/recommended.yaml@")) | .sha] | first // empty')
-          : "${sha:?Failed to resolve nozomiishii/workflows SHA from workflow run}"
-          mkdir -p .github
-          curl -sSfL \
-            "https://raw.githubusercontent.com/nozomiishii/workflows/${sha}/.github/zizmor.yaml" \
-            -o .github/zizmor.yaml
+      - name: Run shellcheck
+        if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
+        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-shellcheck.sh"
 
-      # https://github.com/zizmorcore/zizmor
-      #
-      # To run locally, execute the following command:
-      # uvx zizmor --persona=auditor --config .github/zizmor.yaml .
       - name: Run zizmor
         if: ${{ !cancelled() && steps.changes.outputs.src == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           # renovate: datasource=pypi depName=zizmor
           ZIZMOR_VERSION: "1.33.1"
-        run: uvx --from "zizmor==${ZIZMOR_VERSION}" zizmor --persona auditor --config .github/zizmor.yaml .
+        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-zizmor.sh"
