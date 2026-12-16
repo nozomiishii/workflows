@@ -12,9 +12,9 @@ GitHub Actions は `.github/workflows/` 配下にサブディレクトリを持�
 
 | prefix | 層 | 例 | 役割 |
 | --- | --- | --- | --- |
-| なし | Library（reusable） | `recommended.yaml` | 外部 caller から `uses:` で呼ぶ公開 API（`on: workflow_call:` 必須） |
-| `_` | Dogfood（self-CI） | `_recommended.yaml` | 本リポジトリ自身の PR / push で Library を `$/` で検証する caller |
-| `__` | Repo-own（meta） | `__release.yaml` | 本リポジトリ運営専用の内部自動化（Release Please 等） |
+| なし | Library（reusable） | `recommended.yaml`・`release-please.yaml` | 外部 caller から `uses:` で呼ぶ公開 API（`on: workflow_call:` 必須） |
+| `_` | Dogfood（self-validation） | `_recommended.yaml`・`_release-please.yaml` | 本リポジトリ自身の PR / push で Library を `$/` で検証・運用する caller |
+| `__` | Repo-own（meta） | `__sync.yaml` など | Library を介さない本リポジトリ専用の内部自動化 |
 
 ## Job 命名規則
 

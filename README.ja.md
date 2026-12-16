@@ -51,6 +51,30 @@ jobs:
     uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
 ```
 
+### `release-please`
+
+1Password からの GitHub App トークン発行・[Release Please](https://github.com/googleapis/release-please) の実行・生成された `CHANGELOG.md` の `remark` 整形と push を 1 ジョブの `release-please / run` で実行する。使う側のリポジトリは `OP_SERVICE_ACCOUNT_TOKEN` シークレットを渡すだけで動き、`package.json` やフォーマッタの個別導入は不要。
+
+```yaml
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency:
+  group: release
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  release-please:
+    permissions: {}
+    uses: nozomiishii/workflows/.github/workflows/release-please.yaml@<sha> # vX.Y.Z
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+```
+
+モノレポの `tag-component` や `draft: true` 運用での `skip-github-pull-request` / `skip-github-release` などの入力・出力は [docs/release-please.yamlの設計.md](docs/release-please.yamlの設計.md) を参照。
+
 ## バージョニング
 
 [Conventional Commits](https://www.conventionalcommits.org/) と [Release Please](https://github.com/googleapis/release-please) でリリースする。使う側はコミット SHA で固定し、同じ行のコメントにタグ名を添えておくと Renovate が更新 PR を作る。

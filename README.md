@@ -51,6 +51,30 @@ jobs:
     uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
 ```
 
+### `release-please`
+
+Mints a GitHub App token from 1Password, runs [Release Please](https://github.com/googleapis/release-please), and formats and pushes generated `CHANGELOG.md` files with `remark` in a single `release-please / run` job. Caller repositories only pass the `OP_SERVICE_ACCOUNT_TOKEN` secret and need no local `package.json` or formatter dependencies.
+
+```yaml
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency:
+  group: release
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  release-please:
+    permissions: {}
+    uses: nozomiishii/workflows/.github/workflows/release-please.yaml@<sha> # vX.Y.Z
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+```
+
+See [docs/release-please.yamlの設計.md](docs/release-please.yamlの設計.md) (Japanese) for inputs and outputs such as `tag-component` for monorepos and `skip-github-pull-request` / `skip-github-release` for `draft: true` releases.
+
 ## Versioning
 
 Releases follow [Conventional Commits](https://www.conventionalcommits.org/) and [Release Please](https://github.com/googleapis/release-please). Pin callers by commit SHA with the tag name in a trailing comment so Renovate opens update PRs.
