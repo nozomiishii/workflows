@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.7.0](https://github.com/nozomiishii/workflows/compare/v4.6.0...v4.7.0) (2026-12-16)
+
+
+### Features
+
+* add release-please workflow with automatic CHANGELOG formatting ([#237](https://github.com/nozomiishii/workflows/issues/237)) ([ade8481](https://github.com/nozomiishii/workflows/commit/ade8481640e7a64ae1282017bb790bedafcb7cee))
+
 ## [4.6.0](https://github.com/nozomiishii/workflows/compare/v4.5.2...v4.6.0) (2026-12-16)
 
 
