@@ -60,7 +60,7 @@ for branch in "${branches[@]}"; do
   env -u GH_TOKEN "${bin}" \
     --no-config \
     --use "${pkg_node_modules}/remark-gfm/index.js" \
-    --use "${script_dir}/unwrap-strong.mjs" \
+    --use "${script_dir}/unwrap-strong.js" \
     --setting 'bullet:"-"' \
     --setting 'emphasis:"_"' \
     --output \
