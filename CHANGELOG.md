@@ -334,7 +334,7 @@
 
 ### Bug Fixes
 
-* **ci:** scope github-actions trigger to pull_request only ([#38](https://github.com/nozomiishii/workflows/issues/38)) ([d43bbba](https://github.com/nozomiishii/workflows/commit/d43bbba61ee6cb1c4b4a7f5699ae03c35a916df7))
+* ci: scope github-actions trigger to pull_request only ([#38](https://github.com/nozomiishii/workflows/issues/38)) ([d43bbba](https://github.com/nozomiishii/workflows/commit/d43bbba61ee6cb1c4b4a7f5699ae03c35a916df7))
 
 
 ### Miscellaneous

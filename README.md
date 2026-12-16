@@ -12,20 +12,22 @@ English | [日本語](README.ja.md)
 </div>
 <br>
 
+Shared GitHub Actions workflows.
 
-Reusable GitHub Actions workflows shared across nozomiishii projects.
-
-## Available workflows
+## Workflows
 
 ### `recommended`
 
-The recommended entry point: runs PR title validation, secret scan, and workflow lint (actionlint + zizmor) in one `ubuntu-slim` job. GitHub Actions bills per job with per-minute rounding, so sub-minute checks split across workflows multiply billable minutes; this preset reports a single required check (`recommended / required`) instead. Each check step runs with `if: ${{ !cancelled() }}`, so one failing check doesn't hide the others' findings.
+Runs common checks in a single job (`recommended / required`). Caller repositories need no config files, `package.json`, or `node_modules`; adding the YAML below is enough.
 
-PR title validation lints the title with the config bundled in [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config). The workflow installs that package's `nozo-commitlint` CLI at a pinned version and runs it without `--config`, so the caller repo needs no `commitlint.config.ts`, no `package.json`, and no `node_modules` — a repo with nothing but workflow files passes the check. Rules live in a single place, and a rule change reaches callers when they bump the workflow ref.
+| Target | Trigger | Description |
+| --- | --- | --- |
+| PR title | `pull_request` | Auto-formats `Revert "..."` titles and checks Conventional Commits with [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) |
+| Secrets | Always | Scans the repository with `@secretlint/quick-start` |
+| Markdown | Always | Checks tracked `.md` files (excluding symlinks) with [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config). Honors `.remarkrc.js` and `.remarkignore` when present |
+| Workflows | `pull_request` (when `.github/**/*.{yaml,yml,sh}` changes) | Checks syntax and audits security with `actionlint`, `shellcheck`, and `zizmor` |
 
-On `push` / `workflow_dispatch` events only the secret scan runs — PR title validation and workflow lint are gated to `pull_request` events.
-
-The job runs on `ubuntu-slim` by default. Callers can override the runner label with the `runs-on` input (e.g. `with: { runs-on: self-hosted }`). Keep the default GitHub-hosted runner in public repos — GitHub [discourages self-hosted runners on public repositories](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
+Runs on `ubuntu-slim` by default. Specify `with: { runs-on: self-hosted }` in private repositories using self-hosted runners. Do not use self-hosted runners in public repositories per [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners); keep the default runner instead.
 
 ```yaml
 name: recommended
@@ -43,23 +45,23 @@ permissions: {}
 jobs:
   recommended:
     permissions:
-      contents: read # required by actions/checkout
-      pull-requests: write # write: format revert PR titles, read: fetch PR titles / list PR files (dorny/paths-filter)
-      actions: read # required by zizmor persona audits and referenced_workflows resolution
+      contents: read # actions/checkout
+      pull-requests: write # write: format revert PR titles, read: fetch PR titles and changed files
+      actions: read # required by zizmor persona audits
     uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # vX.Y.Z
 ```
 
 ## Versioning
 
-Versions follow [Conventional Commits](https://www.conventionalcommits.org/) + [Release Please](https://github.com/googleapis/release-please). Pin callers by SHA with the tag name in a trailing comment so Renovate can suggest upgrades:
+Releases follow [Conventional Commits](https://www.conventionalcommits.org/) and [Release Please](https://github.com/googleapis/release-please). Pin callers by commit SHA with the tag name in a trailing comment so Renovate opens update PRs.
 
 ```yaml
-uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha>  # v4.0.0
+uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # v4.0.0
 ```
 
 ## Docs
 
-Workflow design notes and decisions are collected in [docs/README.md](docs/README.md) (Japanese).
+Design and the rationale behind each check are documented in [docs/README.md](docs/README.md) (Japanese).
 
 ## License
 
