@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Release PR が作成・更新されなかった実行では何もせず終える
 if [[ -z "${RELEASE_PRS_JSON:-}" || "${RELEASE_PRS_JSON}" == "[]" ]]; then
   exit 0
 fi
 
+# release-please の prs 出力（JSON 配列）から対象 PR の head ブランチ名を重複なく取り出して検証する
 branches=()
 while IFS= read -r branch; do
   if [[ -n "${branch}" ]]; then
@@ -36,16 +38,18 @@ pkg_node_modules="$(dirname "$(dirname "${bin}")")"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 gh_bin="$(command -v gh)"
 
-# self-hosted runner の ~/.gitconfig を汚さないようリポジトリローカルに設定する
+# self-hosted runner の ~/.gitconfig を汚さないよう、著者情報と認証ヘルパーをリポジトリローカルに設定する
 git config --local user.name "nozomiishii-ci[bot]"
 git config --local user.email "nozomiishii-ci[bot]@users.noreply.github.com"
 git config --local credential.helper ""
 git config --local --add credential.helper "!\"${gh_bin}\" auth git-credential"
 
 for branch in "${branches[@]}"; do
+  # 対象の Release PR ブランチを取得して切り替える
   git fetch --depth=1 origin "${branch}"
   git checkout -B "${branch}" FETCH_HEAD
 
+  # Git 管理下の CHANGELOG.md を集める（モノレポの各パッケージ配下を含み、シンボリックリンクは除外）
   files=()
   while IFS= read -r -d '' file; do
     if [[ ( "${file}" == "CHANGELOG.md" || "${file}" == */CHANGELOG.md ) && -f "${file}" && ! -L "${file}" ]]; then
@@ -57,6 +61,7 @@ for branch in "${branches[@]}"; do
     continue
   fi
 
+  # remark で箇条書き記号・空行を整形し、unwrap-strong.js で太字ノードを平文へ展開する
   env -u GH_TOKEN "${bin}" \
     --no-config \
     --use "${pkg_node_modules}/remark-gfm/index.js" \
@@ -67,6 +72,7 @@ for branch in "${branches[@]}"; do
     --quiet \
     -- "${files[@]}"
 
+  # 整形差分が出たときだけコミットを追加して Release PR ブランチへ push する
   git add -- "${files[@]}"
   if git diff --cached --quiet; then
     echo "No CHANGELOG.md changes on ${branch}"
