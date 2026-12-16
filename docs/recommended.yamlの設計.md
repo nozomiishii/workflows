@@ -49,7 +49,7 @@ workspace/                ← caller リポジトリ
 - ツールバージョンは `recommended.yaml` の `env:` で固定して `.github/scripts/*.sh` へ渡す。
   - Renovate のカスタム正規表現が `.github/workflows/*.yaml` を追跡対象にしているため。
 
-## PR タイトル検証の制約
+## PR タイトル検証
 
 [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) に同梱された設定をそのまま使い、caller 側に `commitlint.config.ts` を要求しない。
 
@@ -60,7 +60,7 @@ workspace/                ← caller リポジトリ
 - 既製 action は使わない。
   - [`wagoid/commitlint-github-action`](https://github.com/wagoid/commitlint-github-action) は PR タイトルに非対応で、[`dreampulse/action-commitlint-pull-request-title`](https://github.com/dreampulse/action-commitlint-pull-request-title) と [`lw-ci/action-conventional-pull-request`](https://github.com/lw-ci/action-conventional-pull-request) は caller 側への設定配置を要求する。
 
-## Markdown 検証の制約
+## Markdown 検証
 
 caller 側に設定ファイルや `node_modules` が無くても動き、`.remarkrc.js` によるルール上書きもそのまま効く構造にする。
 
@@ -74,7 +74,7 @@ caller 側に設定ファイルや `node_modules` が無くても動き、`.rema
 - `--silently-ignore` を付けて実行する。
   - `.remarkignore` 対象ファイルを引数に渡したときにエラーで落ちるのを防ぐ。
 
-## zizmor の制約
+## zizmor
 
 全指摘を CI で確実に落とし、抑制するときだけ意図が追える形で残す。
 

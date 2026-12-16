@@ -12,22 +12,22 @@ English | [日本語](README.ja.md)
 </div>
 <br>
 
-Reusable GitHub Actions workflows shared across nozomiishii repositories.
+Shared GitHub Actions workflows.
 
-## Available workflows
+## Workflows
 
 ### `recommended`
 
-A preset that runs common checks in a single `recommended / required` job. Caller repositories need no config files, `package.json`, or `node_modules`; a workflow file alone is enough.
+Runs common checks in a single job (`recommended / required`). Caller repositories need no config files, `package.json`, or `node_modules`; adding the YAML below is enough.
 
-| Check | Trigger | Description |
+| Target | Trigger | Description |
 | --- | --- | --- |
-| PR title validation | `pull_request` | Auto-formats `Revert "..."` titles and checks Conventional Commits with [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) |
-| Secret scan | Always | Scans the repository with `@secretlint/quick-start` |
-| Markdown lint | Always | Checks tracked `.md` files with [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config), excluding symlinks. Honors `.remarkrc.js` and `.remarkignore` when present |
-| Workflow lint | `pull_request` when `.github/**/*.{yaml,yml,sh}` changes | Checks syntax and audits security with `actionlint`, `shellcheck`, and `zizmor` |
+| PR title | `pull_request` | Auto-formats `Revert "..."` titles and checks Conventional Commits with [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) |
+| Secrets | Always | Scans the repository with `@secretlint/quick-start` |
+| Markdown | Always | Checks tracked `.md` files (excluding symlinks) with [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config). Honors `.remarkrc.js` and `.remarkignore` when present |
+| Workflows | `pull_request` (when `.github/**/*.{yaml,yml,sh}` changes) | Checks syntax and audits security with `actionlint`, `shellcheck`, and `zizmor` |
 
-Runs on `ubuntu-slim` by default. Pass `with: { runs-on: self-hosted }` for private repositories using self-hosted runners. Keep the default GitHub-hosted runner in public repositories per [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
+Runs on `ubuntu-slim` by default. Specify `with: { runs-on: self-hosted }` in private repositories using self-hosted runners. Do not use self-hosted runners in public repositories per [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners); keep the default runner instead.
 
 ```yaml
 name: recommended
@@ -61,7 +61,7 @@ uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # v4.0.0
 
 ## Docs
 
-Design principles and per-tool constraints are documented in [docs/README.md](docs/README.md) (Japanese).
+Design and the rationale behind each check are documented in [docs/README.md](docs/README.md) (Japanese).
 
 ## License
 

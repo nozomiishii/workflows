@@ -12,22 +12,22 @@
 </div>
 <br>
 
-nozomiishii の各リポジトリで共有する GitHub Actions の reusable workflow 集。
+共通の GitHub Actions ワークフロー。
 
-## 利用可能な workflow
+## ワークフロー
 
 ### `recommended`
 
-共通チェックを 1 ジョブの `recommended / required` にまとめて実行するプリセット。呼び出し側のリポジトリに設定ファイルや `package.json`・`node_modules` を置く必要はなく、workflow ファイルだけで動く。
+共通のチェックを 1 つのジョブ（`recommended / required`）でまとめて実行する。使う側のリポジトリに設定ファイルや `package.json`・`node_modules` は不要で、下の YAML を置くだけで動く。
 
-| チェック | 実行タイミング | 内容 |
+| 対象 | 実行タイミング | 内容 |
 | --- | --- | --- |
-| PR タイトル検証 | `pull_request` | `Revert "..."` の自動変換と [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) による Conventional Commits 検査 |
-| 秘密情報スキャン | 常時 | `@secretlint/quick-start` によるリポジトリ全体の検査 |
-| Markdown 検証 | 常時 | [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) による Git 管理下の `.md` 検査。シンボリックリンクは除外し、`.remarkrc.js`・`.remarkignore` があれば反映される |
-| workflow 検証 | `pull_request` で `.github/**/*.{yaml,yml,sh}` 変更時 | `actionlint`・`shellcheck`・`zizmor` による構文検査とセキュリティ監査 |
+| PR タイトル | `pull_request` | `Revert "..."` を自動変換し、[`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) で Conventional Commits 形式か検査する |
+| 秘密情報 | 常時 | `@secretlint/quick-start` でリポジトリ全体を検査する |
+| Markdown | 常時 | [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) で Git 管理下の `.md`（シンボリックリンクを除く）を検査する。`.remarkrc.js` や `.remarkignore` があればそちらに従う |
+| ワークフロー | `pull_request`（`.github/**/*.{yaml,yml,sh}` 変更時） | `actionlint`・`shellcheck`・`zizmor` で構文とセキュリティを検査する |
 
-既定の実行環境は `ubuntu-slim`。private リポジトリで self-hosted runner を使う場合は `with: { runs-on: self-hosted }` を渡す。public リポジトリでは [GitHub のセキュリティガイド](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners)に従い、既定の GitHub-hosted runner を使う。
+既定では `ubuntu-slim` で動く。private リポジトリで self-hosted runner を使うときは `with: { runs-on: self-hosted }` を指定する。public リポジトリでは [GitHub のセキュリティガイド](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners)に従い、self-hosted runner は使わず既定のままにする。
 
 ```yaml
 name: recommended
@@ -53,7 +53,7 @@ jobs:
 
 ## バージョニング
 
-[Conventional Commits](https://www.conventionalcommits.org/) と [Release Please](https://github.com/googleapis/release-please) でリリースする。呼び出し側はコミット SHA で固定し、末尾コメントにタグ名を添えると Renovate が更新 PR を作成する。
+[Conventional Commits](https://www.conventionalcommits.org/) と [Release Please](https://github.com/googleapis/release-please) でリリースする。使う側はコミット SHA で固定し、同じ行のコメントにタグ名を添えておくと Renovate が更新 PR を作る。
 
 ```yaml
 uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # v4.0.0
@@ -61,7 +61,7 @@ uses: nozomiishii/workflows/.github/workflows/recommended.yaml@<sha> # v4.0.0
 
 ## ドキュメント
 
-設計方針や各ツールの制約は [docs/README.md](docs/README.md) を参照。
+設計や各チェックの判断理由は [docs/README.md](docs/README.md) を参照。
 
 ## ライセンス
 
