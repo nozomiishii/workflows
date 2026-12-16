@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | PR タイトル | `pull_request` | `Revert "..."` を自動変換し、[`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) で Conventional Commits 形式か検査する |
 | 秘密情報 | 常時 | `@secretlint/quick-start` でリポジトリ全体を検査する |
-| Markdown | 常時 | [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) で Git 管理下の `.md`（シンボリックリンクを除く）を検査する。`.remarkrc.js` や `.remarkignore` があればそちらに従う |
+| Markdown | 常時 | [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) で Git 管理下の `.md`（シンボリックリンクと `CHANGELOG.md` を除く）を検査する。`.remarkrc.js` や `.remarkignore` があればそちらに従う |
 | ワークフロー | `pull_request`（`.github/**/*.{yaml,yml,sh}` 変更時） | `actionlint`・`shellcheck`・`zizmor` で構文とセキュリティを検査する |
 
 既定では `ubuntu-slim` で動く。private リポジトリで self-hosted runner を使うときは `with: { runs-on: self-hosted }` を指定する。public リポジトリでは [GitHub のセキュリティガイド](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners)に従い、self-hosted runner は使わず既定のままにする。

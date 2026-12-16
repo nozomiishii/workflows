@@ -64,8 +64,9 @@ workspace/                ← caller リポジトリ
 
 caller 側に設定ファイルや `node_modules` が無くても動き、`.remarkrc.js` によるルール上書きもそのまま効く構造にする。
 
-- `git ls-files` で Git 管理下の全 `.md` を対象にし、シンボリックリンクは除外する。
+- `git ls-files` で Git 管理下の全 `.md` を対象にし、シンボリックリンクと `CHANGELOG.md` は除外する。
   - PR の変更差分だけに絞らないのは、Renovate による workflow 更新 PR 自体でリポジトリ全体の既存違反を検知するため。
+  - `CHANGELOG.md` は `release-please` が自動生成し、スコープやパッケージ名に太字出力を含むため除外する。
 - `RUNNER_TEMP` の `npx --package` で `remark-cli` と `@nozomiishii/remark-config` を同じ `node_modules` に揃え、workspace の親へリンクする。
   - mise の npm backend はパッケージごとに `node_modules` が分かれるため、ESM の `import` 解決には使えない。
 - `--rc-path` は渡さず、親ディレクトリの `.remarkrc.js` をフォールバックにする。

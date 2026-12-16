@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Git 管理下の .md を集める（外部スキルなどシンボリックリンク先は除外）
+# Git 管理下の .md を集める（シンボリックリンクと自動生成される CHANGELOG.md は除外）
 files=()
 while IFS= read -r -d '' file; do
+  if [[ "${file}" == "CHANGELOG.md" || "${file}" == */CHANGELOG.md ]]; then
+    continue
+  fi
   if [[ -f "${file}" && ! -L "${file}" ]]; then
     files+=("${file}")
   fi
