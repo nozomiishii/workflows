@@ -25,9 +25,9 @@ if (( ${#branches[@]} == 0 )); then
   exit 0
 fi
 
-# caller の package.json (devEngines / engines) と衝突しないよう RUNNER_TEMP でパッケージを解決する
+# caller の package.json と衝突しないよう RUNNER_TEMP で解決し、npm パッケージから GH_TOKEN と lifecycle script を隔離する
 bin=$(
-  cd "${RUNNER_TEMP}" && npx --yes \
+  cd "${RUNNER_TEMP}" && env -u GH_TOKEN NPM_CONFIG_IGNORE_SCRIPTS=true npx --yes \
     --package "remark-cli@${REMARK_CLI_VERSION}" \
     --package "@nozomiishii/remark-config@${REMARK_CONFIG_VERSION}" \
     -c 'command -v remark'
@@ -57,7 +57,7 @@ for branch in "${branches[@]}"; do
     continue
   fi
 
-  "${bin}" \
+  env -u GH_TOKEN "${bin}" \
     --no-config \
     --use "${pkg_node_modules}/remark-gfm/index.js" \
     --use "${script_dir}/unwrap-strong.mjs" \
