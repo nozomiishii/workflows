@@ -1,0 +1,175 @@
+name: release-please
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: Runner label for the release-please job.
+        type: string
+        required: false
+        default: ubuntu-slim
+      config-file:
+        description: Path to release-please config JSON.
+        type: string
+        required: false
+        default: .github/.release-please-config.json
+      manifest-file:
+        description: Path to release-please manifest JSON.
+        type: string
+        required: false
+        default: .github/.release-please-manifest.json
+      skip-github-release:
+        description: Set true to only open or update release PRs without creating GitHub releases.
+        type: boolean
+        required: false
+        default: false
+      skip-github-pull-request:
+        description: Set true to only create GitHub releases without opening or updating release PRs.
+        type: boolean
+        required: false
+        default: false
+      tag-component:
+        description: >-
+          Optional package path (e.g. packages/nozo) whose <path>--tag_name output
+          should be exposed as tag_name in monorepos where root skips GitHub releases.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN:
+        description: 1Password service account token for loading GitHub App credentials.
+        required: true
+    outputs:
+      release_created:
+        description: Whether a root GitHub release was created ("true" or "").
+        value: ${{ jobs.run.outputs.release_created }}
+      releases_created:
+        description: Whether any GitHub release was created ("true", "false", or "" when skipped).
+        value: ${{ jobs.run.outputs.releases_created }}
+      tag_name:
+        description: Created Git tag name (root tag_name or <tag-component>--tag_name).
+        value: ${{ jobs.run.outputs.tag_name }}
+      prs:
+        description: JSON array of created or updated release PR objects.
+        value: ${{ jobs.run.outputs.prs }}
+      paths_released:
+        description: JSON array of released package paths.
+        value: ${{ jobs.run.outputs.paths_released }}
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # GitHub App installation token で全 API 操作と push を行うため GITHUB_TOKEN 権限は不要。
+  # 設計は docs/release-please.yamlの設計.md を参照。
+  run:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      release_created: ${{ steps.release-please.outputs.release_created }}
+      releases_created: ${{ steps.release-please.outputs.releases_created }}
+      tag_name: ${{ steps.resolve-tag.outputs.tag_name }}
+      prs: ${{ steps.release-please.outputs.prs }}
+      paths_released: ${{ steps.release-please.outputs.paths_released }}
+    steps:
+      - name: Load secrets from 1Password
+        id: secrets
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
+        with:
+          # renovate: datasource=docker depName=1password/op versioning=semver
+          version: "2.43.0"
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          APP_ID: op://nozomiishii-ci/github/APP_ID
+          APP_PRIVATE_KEY: op://nozomiishii-ci/github/APP_PRIVATE_KEY
+
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ steps.secrets.outputs.APP_ID }}
+          private-key: ${{ steps.secrets.outputs.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write # kept to match release-please's documented permission set
+          permission-pull-requests: write
+          # workflow 変更を含む非 HEAD コミットへのタグ作成で 403 を防ぐため workflows:write を付与する
+          permission-workflows: write
+
+      - name: Run release-please
+        id: release-please
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        with:
+          config-file: ${{ inputs.config-file }}
+          manifest-file: ${{ inputs.manifest-file }}
+          skip-github-release: ${{ inputs.skip-github-release }}
+          skip-github-pull-request: ${{ inputs.skip-github-pull-request }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Resolve tag output
+        id: resolve-tag
+        env:
+          OUTPUTS_JSON: ${{ toJson(steps.release-please.outputs) }}
+          TAG_COMPONENT: ${{ inputs.tag-component }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${TAG_COMPONENT}" ]]; then
+            tag=$(jq -r --arg key "${TAG_COMPONENT}--tag_name" '.[$key] // ""' <<<"${OUTPUTS_JSON}")
+          else
+            tag=$(jq -r '.tag_name // ""' <<<"${OUTPUTS_JSON}")
+          fi
+          printf 'tag_name=%s\n' "${tag}" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup mise
+        if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        env:
+          # renovate: datasource=node-version depName=node
+          NODE_VERSION: "26.15.0"
+          # renovate: datasource=github-releases depName=cli/cli
+          GH_VERSION: "2.107.0"
+        with:
+          # checkout 前に実行することで一時 mise.toml が actions/checkout の clean で消え、caller を汚さない
+          cache: false
+          mise_toml: |
+            [tools]
+            node = "${{ env.NODE_VERSION }}"
+            gh = "${{ env.GH_VERSION }}"
+
+      - name: Checkout repository for CHANGELOG formatting
+        if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
+
+      - name: Fetch workflow assets
+        if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
+        env:
+          WORKFLOW_REPO: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid workflow SHA: ${WORKFLOW_SHA}" >&2
+            exit 1
+          fi
+          rm -rf "${RUNNER_TEMP}/workflows"
+          mkdir -p "${RUNNER_TEMP}/workflows"
+          curl -sSfL --retry 3 "https://codeload.github.com/${WORKFLOW_REPO}/tar.gz/${WORKFLOW_SHA}" \
+            | tar -xz -C "${RUNNER_TEMP}/workflows" --strip-components=1
+
+      - name: Format CHANGELOG.md on release PR
+        if: ${{ steps.release-please.outputs.prs != '' && steps.release-please.outputs.prs != '[]' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          MISE_IGNORED_CONFIG_PATHS: ${{ github.workspace }}
+          RELEASE_PRS_JSON: ${{ steps.release-please.outputs.prs }}
+          # renovate: datasource=npm depName=remark-cli
+          REMARK_CLI_VERSION: "12.0.1"
+          # renovate: datasource=npm depName=@nozomiishii/remark-config
+          REMARK_CONFIG_VERSION: "2.9.0"
+        run: bash "${RUNNER_TEMP}/workflows/.github/scripts/format-changelog.sh"

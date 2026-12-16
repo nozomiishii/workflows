@@ -27,7 +27,7 @@ reusable workflow のパターン選び、Job 命名規則、追加手順をま�
             → Aggregator pattern
 ```
 
-GitHub Actions の課金は job ごとに分単位で切り上げられるため、1 分未満のチェックを job に分けると PR イベントごとの課金が積み上がります。現在提供しているのは Preset の [`recommended.yaml`](recommended.yamlの設計.md) です。
+GitHub Actions の課金は job ごとに分単位で切り上げられるため、1 分未満のチェックを job に分けると PR イベントごとの課金が積み上がります。現在提供しているのは Preset の [`recommended.yaml`](recommended.yamlの設計.md) と単一ツールの [`release-please.yaml`](release-please.yamlの設計.md) です。
 
 ## Job 命名規則
 
@@ -75,6 +75,7 @@ reusable workflow の check 名は `<caller-job-name> / <reusable-inner-job-name
 - `.github/workflows/<name>.yaml` に `on: workflow_call:` で実体を書きます。
 - 内側 job 名を [Job 命名規則](#job-命名規則) の表から決めます。
 - `.github/workflows/_<name>.yaml` に検証用 workflow を追加し、caller 側 job 名を `<name>` と一致させます。
+  - リリース作成のように書き込み権限やシークレットを伴う workflow は `pull_request` ではなく `push: branches: [main]` で動かします。
 - [README.md](../README.md) と [README.ja.md](../README.ja.md) に使用例を追記します。
   - 使用例の caller 側 job 名も `<name>` で書きます。
 - Conventional Commits の `feat:` でコミットすると、Release Please が minor バージョンを上げたリリース PR を自動で作成します。
