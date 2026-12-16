@@ -1,4 +1,5 @@
-// release-please が生成する `**scope:**` などの太字ノードを平文へ展開する remark プラグイン
+// remark-lint には自動修正機能がなく、標準の remark --output も太字を剥がす変換までは行わない。
+// release-please が自動生成する `**scope:**` などの太字を AST 上で平文へ書き換え、no-strong の検査に通るようにする。
 function walk(node) {
   if (!Array.isArray(node.children)) {
     return;
