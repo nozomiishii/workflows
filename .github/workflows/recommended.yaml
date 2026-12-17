@@ -47,7 +47,7 @@ jobs:
           # renovate: datasource=github-releases depName=koalaman/shellcheck
           SHELLCHECK_VERSION: "0.12.0"
           # renovate: datasource=npm depName=@nozomiishii/commitlint-config
-          COMMITLINT_CONFIG_VERSION: "2.9.0"
+          COMMITLINT_CONFIG_VERSION: "2.10.0"
           # renovate: datasource=github-releases depName=kjanat/actionlint
           ACTIONLINT_VERSION: "1.17.1"
         with:
@@ -124,7 +124,7 @@ jobs:
           # renovate: datasource=npm depName=remark-cli
           REMARK_CLI_VERSION: "12.0.1"
           # renovate: datasource=npm depName=@nozomiishii/remark-config
-          REMARK_CONFIG_VERSION: "2.9.0"
+          REMARK_CONFIG_VERSION: "2.10.0"
         run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-remark.sh"
 
       # ----------------------------------------------------------------
