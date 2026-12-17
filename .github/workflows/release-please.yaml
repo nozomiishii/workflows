@@ -171,5 +171,5 @@ jobs:
           # renovate: datasource=npm depName=remark-cli
           REMARK_CLI_VERSION: "12.0.1"
           # renovate: datasource=npm depName=@nozomiishii/remark-config
-          REMARK_CONFIG_VERSION: "2.9.0"
+          REMARK_CONFIG_VERSION: "2.10.0"
         run: bash "${RUNNER_TEMP}/workflows/.github/scripts/format-changelog.sh"
