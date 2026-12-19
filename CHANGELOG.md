@@ -2,14 +2,13 @@
 
 ## [4.7.1](https://github.com/nozomiishii/workflows/compare/v4.7.0...v4.7.1) (2026-12-19)
 
-
 ### Miscellaneous
 
-* update dependency astral-sh/uv to v0.13.16 ([#242](https://github.com/nozomiishii/workflows/issues/242)) ([d77ede4](https://github.com/nozomiishii/workflows/commit/d77ede48a525d3fa36f1c3bd30e3f77fc41eddc9))
-* update googleapis/release-please-action action to v5.0.3 ([#243](https://github.com/nozomiishii/workflows/issues/243)) ([2675ca3](https://github.com/nozomiishii/workflows/commit/2675ca32829bcd4706a4155a5eafb16b5305c32e))
-* update jdx/mise-action action to v5.6.2 ([#244](https://github.com/nozomiishii/workflows/issues/244)) ([c51b8fd](https://github.com/nozomiishii/workflows/commit/c51b8fd3237ba7ef51c365d81100500a2893130e))
-* update nozomiishii to v2.10.0 ([#239](https://github.com/nozomiishii/workflows/issues/239)) ([731ac54](https://github.com/nozomiishii/workflows/commit/731ac541af8d10db5ae7b4ff6d3c6ff3fb453d77))
-* update nozomiishii to v2.11.0 ([#241](https://github.com/nozomiishii/workflows/issues/241)) ([b76181d](https://github.com/nozomiishii/workflows/commit/b76181dd3ce8b6b3550104ec3d5907f6e47b3000))
+- update dependency astral-sh/uv to v0.13.16 ([#242](https://github.com/nozomiishii/workflows/issues/242)) ([d77ede4](https://github.com/nozomiishii/workflows/commit/d77ede48a525d3fa36f1c3bd30e3f77fc41eddc9))
+- update googleapis/release-please-action action to v5.0.3 ([#243](https://github.com/nozomiishii/workflows/issues/243)) ([2675ca3](https://github.com/nozomiishii/workflows/commit/2675ca32829bcd4706a4155a5eafb16b5305c32e))
+- update jdx/mise-action action to v5.6.2 ([#244](https://github.com/nozomiishii/workflows/issues/244)) ([c51b8fd](https://github.com/nozomiishii/workflows/commit/c51b8fd3237ba7ef51c365d81100500a2893130e))
+- update nozomiishii to v2.10.0 ([#239](https://github.com/nozomiishii/workflows/issues/239)) ([731ac54](https://github.com/nozomiishii/workflows/commit/731ac541af8d10db5ae7b4ff6d3c6ff3fb453d77))
+- update nozomiishii to v2.11.0 ([#241](https://github.com/nozomiishii/workflows/issues/241)) ([b76181d](https://github.com/nozomiishii/workflows/commit/b76181dd3ce8b6b3550104ec3d5907f6e47b3000))
 
 ## [4.7.0](https://github.com/nozomiishii/workflows/compare/v4.6.0...v4.7.0) (2026-12-16)
 
