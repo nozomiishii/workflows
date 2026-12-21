@@ -130,7 +130,7 @@ jobs:
           # renovate: datasource=node-version depName=node
           NODE_VERSION: "26.15.1"
           # renovate: datasource=github-releases depName=cli/cli
-          GH_VERSION: "2.107.0"
+          GH_VERSION: "2.108.0"
         with:
           # checkout 前に実行することで一時 mise.toml が actions/checkout の clean で消え、caller を汚さない
           cache: false
