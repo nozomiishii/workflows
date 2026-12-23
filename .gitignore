@@ -8,3 +8,6 @@
 # claude
 **/.claude/settings.local.json
 **/.claude/worktrees/
+
+# Worktree
+.worktrees/
