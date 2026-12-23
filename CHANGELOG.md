@@ -1,5 +1,27 @@
 # Changelog
 
+## [4.8.0](https://github.com/nozomiishii/workflows/compare/v4.7.0...v4.8.0) (2026-12-23)
+
+
+### Features
+
+* allow disabling remark in recommended workflow ([#251](https://github.com/nozomiishii/workflows/issues/251)) ([513dad7](https://github.com/nozomiishii/workflows/commit/513dad7d3e81c3e83587ca1737153d500f3af46f))
+
+
+### Miscellaneous
+
+* update 1password/op docker tag to v2.44.0 ([#247](https://github.com/nozomiishii/workflows/issues/247)) ([59287a7](https://github.com/nozomiishii/workflows/commit/59287a709a1a252081d5ebd13ab69ffe0cc31a0f))
+* update actions/create-github-app-token action to v3.5.0 ([#248](https://github.com/nozomiishii/workflows/issues/248)) ([c072537](https://github.com/nozomiishii/workflows/commit/c072537bf34ad67952e13e0ecedca1e5a0ce98a7))
+* update dependency astral-sh/uv to v0.13.16 ([#242](https://github.com/nozomiishii/workflows/issues/242)) ([d77ede4](https://github.com/nozomiishii/workflows/commit/d77ede48a525d3fa36f1c3bd30e3f77fc41eddc9))
+* update dependency astral-sh/uv to v0.14.0 ([#249](https://github.com/nozomiishii/workflows/issues/249)) ([09105af](https://github.com/nozomiishii/workflows/commit/09105af6dff56456a5b48bbbcf38c6c1de177c94))
+* update dependency cli/cli to v2.108.0 ([#250](https://github.com/nozomiishii/workflows/issues/250)) ([22d9f8f](https://github.com/nozomiishii/workflows/commit/22d9f8faa5c64fdf6c3f712e1c9ba946d31b2634))
+* update googleapis/release-please-action action to v5.0.3 ([#243](https://github.com/nozomiishii/workflows/issues/243)) ([2675ca3](https://github.com/nozomiishii/workflows/commit/2675ca32829bcd4706a4155a5eafb16b5305c32e))
+* update googleapis/release-please-action action to v5.0.4 ([#245](https://github.com/nozomiishii/workflows/issues/245)) ([2871b8f](https://github.com/nozomiishii/workflows/commit/2871b8fd6b42c0054e64ceb7ec4728344f81b489))
+* update jdx/mise-action action to v5.6.2 ([#244](https://github.com/nozomiishii/workflows/issues/244)) ([c51b8fd](https://github.com/nozomiishii/workflows/commit/c51b8fd3237ba7ef51c365d81100500a2893130e))
+* update node.js to v26.15.1 ([#246](https://github.com/nozomiishii/workflows/issues/246)) ([d96af10](https://github.com/nozomiishii/workflows/commit/d96af105b0dc60cbb0f8ec59221805d96ae5972a))
+* update nozomiishii to v2.10.0 ([#239](https://github.com/nozomiishii/workflows/issues/239)) ([731ac54](https://github.com/nozomiishii/workflows/commit/731ac541af8d10db5ae7b4ff6d3c6ff3fb453d77))
+* update nozomiishii to v2.11.0 ([#241](https://github.com/nozomiishii/workflows/issues/241)) ([b76181d](https://github.com/nozomiishii/workflows/commit/b76181dd3ce8b6b3550104ec3d5907f6e47b3000))
+
 ## [4.7.0](https://github.com/nozomiishii/workflows/compare/v4.6.0...v4.7.0) (2026-12-16)
 
 ### Features
