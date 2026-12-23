@@ -11,6 +11,14 @@ on:
         type: string
         required: false
         default: ubuntu-slim
+      remark:
+        description: >-
+          Run remark Markdown lint. Set to false when the caller runs remark
+          in its own workflow (for example, against an unreleased local remark
+          preset package).
+        type: boolean
+        required: false
+        default: true
 
 permissions: {}
 
@@ -119,7 +127,7 @@ jobs:
       # ----------------------------------------------------------------
 
       - name: Run remark
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.remark }}
         env:
           # renovate: datasource=npm depName=remark-cli
           REMARK_CLI_VERSION: "12.0.1"

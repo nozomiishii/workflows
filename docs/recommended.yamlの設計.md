@@ -20,7 +20,7 @@ aliases:
 | --- | --- | --- |
 | PR タイトル検証 | `pull_request` | Revert タイトル変換 + `nozo-commitlint` |
 | 秘密情報スキャン | 常時 | `@secretlint/quick-start` |
-| Markdown 検証 | 常時 | `remark-cli` + [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) |
+| Markdown 検証 | 既定で常時 | `remark-cli` + [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) |
 | workflow 構文検証 | `pull_request` で `.github/**/*.{yaml,yml,sh}` 変更時 | `kjanat/actionlint` と `shellcheck` |
 | workflow 監査 | `pull_request` で `.github/**/*.{yaml,yml,sh}` 変更時 | `zizmor --persona auditor` |
 
@@ -73,6 +73,8 @@ caller 側に設定ファイルや `node_modules` が無くても動き、`.rema
   - caller の `.remarkrc.js` から参照できるのは `@nozomiishii/remark-config` のエクスポートのみで、caller の `devDependencies` はインストールしない。
 - `--silently-ignore` を付けて実行する。
   - `.remarkignore` 対象ファイルを引数に渡したときにエラーで落ちるのを防ぐ。
+- `inputs.remark`（既定 `true`）で無効化できる。
+  - 未公開のローカル remark プリセットを自前ワークフローで検査するリポジトリでは `remark: false` を指定し、二重実行や未公開パッケージの解決失敗を防ぐ。
 
 ## zizmor
 
