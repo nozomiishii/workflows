@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.0.0](https://github.com/nozomiishii/workflows/compare/v4.8.0...v5.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate commitlint and remark to @nozomiishii/config ([#254](https://github.com/nozomiishii/workflows/issues/254))
+
+### Features
+
+* migrate commitlint and remark to @nozomiishii/config ([#254](https://github.com/nozomiishii/workflows/issues/254)) ([04d8a43](https://github.com/nozomiishii/workflows/commit/04d8a432b7da3e28a5bdae0b79b7738636e57d51))
+
+
+### Miscellaneous
+
+* ignore .worktrees directory ([#252](https://github.com/nozomiishii/workflows/issues/252)) ([7b2dbe9](https://github.com/nozomiishii/workflows/commit/7b2dbe9c13061dfe97d9353d288c9164bbf7dc40))
+
 ## [4.8.0](https://github.com/nozomiishii/workflows/compare/v4.7.0...v4.8.0) (2026-12-23)
 
 ### Features
