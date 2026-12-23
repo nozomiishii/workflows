@@ -170,6 +170,6 @@ jobs:
           RELEASE_PRS_JSON: ${{ steps.release-please.outputs.prs }}
           # renovate: datasource=npm depName=remark-cli
           REMARK_CLI_VERSION: "12.0.1"
-          # renovate: datasource=npm depName=@nozomiishii/remark-config
-          REMARK_CONFIG_VERSION: "2.11.0"
+          # renovate: datasource=npm depName=remark-gfm
+          REMARK_GFM_VERSION: "4.0.1"
         run: bash "${RUNNER_TEMP}/workflows/.github/scripts/format-changelog.sh"

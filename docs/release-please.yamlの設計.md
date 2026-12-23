@@ -21,7 +21,7 @@ flowchart LR
 
 ## なぜ `release-please` の後段で AST 整形するのか
 
-`release-please` の生出力には `*` の箇条書き・二重空行・scope やモノレポ同期コミットの太字が含まれ、そのままでは [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config) の `no-strong` で落ちるため、Release PR が作成・更新された直後に `remark` で AST 整形して同じブランチへコミットする。
+`release-please` の生出力には `*` の箇条書き・二重空行・scope やモノレポ同期コミットの太字が含まれ、そのままでは [`@nozomiishii/config/remark`](https://github.com/nozomiishii/config/blob/main/docs/remark-rules.md) の `no-strong` で落ちるため、Release PR が作成・更新された直後に `remark`（`remark-cli` + `remark-gfm`）で AST 整形して同じブランチへコミットする。
 
 | 検討した手段 | 採否 | 理由 |
 | --- | --- | --- |

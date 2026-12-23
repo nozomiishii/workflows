@@ -31,7 +31,7 @@ fi
 bin=$(
   cd "${RUNNER_TEMP}" && env -u GH_TOKEN NPM_CONFIG_IGNORE_SCRIPTS=true npx --yes \
     --package "remark-cli@${REMARK_CLI_VERSION}" \
-    --package "@nozomiishii/remark-config@${REMARK_CONFIG_VERSION}" \
+    --package "remark-gfm@${REMARK_GFM_VERSION}" \
     -c 'command -v remark'
 )
 pkg_node_modules="$(dirname "$(dirname "${bin}")")"
