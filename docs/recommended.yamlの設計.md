@@ -30,12 +30,12 @@ actionlint の選定理由は [actionlint の構成](actionlintの構成.md) に
 
 スクリプトと一時依存はすべて workspace の外に置き、caller リポジトリへ一時ファイルを書き込まない。
 
-reusable workflow の実行時に checkout されるのは caller リポジトリであり、`nozomiishii/workflows` 自身のファイルは workspace に存在しない。caller の `package.json` に `devEngines` や `engines` があると、workspace 内で `npx` を叩いた時点で Node やパッケージマネージャの不一致で落ちる。
+reusable workflow の実行時に checkout されるのは caller リポジトリであり、`nozomiishii/workflows` 自身のファイルは workspace に存在しない。caller の `package.json` に `devEngines` や `packageManager` があると、workspace 内で `pnpm dlx` を叩いた時点で Node やパッケージマネージャの不一致で落ちる。
 
 ```text
 RUNNER_TEMP/
   ├─ workflows/.github/   ← job.workflow_sha から展開した scripts/*.sh と zizmor.yaml
-  └─ (npx 実行場所)       ← caller の package.json を踏まずに npm パッケージを解決
+  └─ (pnpm dlx 実行場所)   ← caller の package.json を踏まずに npm パッケージを解決
 
 workspace の親ディレクトリ/
   ├─ node_modules         ← remark 実行中のみ張るシンボリックリンク
@@ -53,8 +53,8 @@ workspace/                ← caller リポジトリ
 
 [`@nozomiishii/config/commitlint`](https://github.com/nozomiishii/config) をそのまま使い、caller 側に `commitlint.config.ts` を要求しない。
 
-- `RUNNER_TEMP` の `npx --package` で `@commitlint/cli` と `@nozomiishii/config` を解決し、`--config` で `@nozomiishii/config/dist/commitlint/index.js` を明示指定して実行する。
-  - `env -u GH_TOKEN` と `NPM_CONFIG_IGNORE_SCRIPTS=true` でトークンと lifecycle script を隔離し、`NPM_CONFIG_LEGACY_PEER_DEPS=true` で Renovate による CLI と設定パッケージの更新順ズレによる `ERESOLVE` を防ぐ。
+- `RUNNER_TEMP` の `pnpm dlx --package` で `@commitlint/cli` と `@nozomiishii/config` を解決し、`--config` で `@nozomiishii/config/dist/commitlint/index.js` を明示指定して実行する。
+  - `env -u GH_TOKEN` と `PNPM_CONFIG_IGNORE_SCRIPTS=true` でトークンと lifecycle script を隔離する。`pnpm` は標準で `strict-peer-dependencies: false` のため、Renovate による CLI と設定パッケージの更新順ズレでもレガシーフラグなしで実行できる。
 - タイトルはイベント payload ではなく `gh pr view` で取得する。
   - 直前の `Revert "..."` から `revert: "..."` への自動変換結果を反映し、`${{ }}` 展開による改行注入も防ぐ。
 - 既製 action は使わない。
@@ -66,9 +66,9 @@ caller 側に設定ファイルや `node_modules` が無くても動き、`.rema
 
 - `git ls-files` で Git 管理下の全 `.md` を対象にし、シンボリックリンクは除外する。
   - PR の変更差分だけに絞らないのは、Renovate による workflow 更新 PR 自体でリポジトリ全体の既存違反を検知するため。
-- `RUNNER_TEMP` の `npx --package` で `remark-cli` と `@nozomiishii/config` を同じ `node_modules` に揃え、workspace の親へリンクする。
+- `RUNNER_TEMP` の `pnpm dlx --package` で `remark-cli` と `@nozomiishii/config` を同じ `node_modules` に揃え、workspace の親へリンクする。
   - mise の npm backend はパッケージごとに `node_modules` が分かれるため、ESM の `import` 解決には使えない。
-  - `NPM_CONFIG_IGNORE_SCRIPTS=true` と `NPM_CONFIG_LEGACY_PEER_DEPS=true` を付け、lifecycle script の実行と peer 依存の更新順ズレによる `ERESOLVE` を防ぐ。
+  - `PNPM_CONFIG_IGNORE_SCRIPTS=true` で lifecycle script の実行を防ぎ、`pnpm` 標準の `strict-peer-dependencies: false` により peer 依存の更新順ズレでもレガシーフラグなしで実行できる。
 - `--rc-path` は渡さず、親ディレクトリの `.remarkrc.js` をフォールバックにする。
   - `--rc-path` を付けると caller のサブフォルダ `.remarkrc.js` で無効化したルールまで再適用されてしまう。
   - caller の `.remarkrc.js` から参照できるのは `@nozomiishii/config/remark` のエクスポートのみで、caller の `devDependencies` はインストールしない。

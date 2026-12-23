@@ -13,9 +13,9 @@ if (( ${#files[@]} == 0 )); then
   exit 0
 fi
 
-# caller の package.json (devEngines / engines) と衝突しないよう RUNNER_TEMP でパッケージを解決する
+# caller の package.json (devEngines / packageManager) と衝突しないよう RUNNER_TEMP でパッケージを解決する
 bin=$(
-  cd "${RUNNER_TEMP}" && NPM_CONFIG_IGNORE_SCRIPTS=true NPM_CONFIG_LEGACY_PEER_DEPS=true npx --yes \
+  cd "${RUNNER_TEMP}" && PNPM_CONFIG_IGNORE_SCRIPTS=true pnpm --silent dlx \
     --package "remark-cli@${REMARK_CLI_VERSION}" \
     --package "@nozomiishii/config@${CONFIG_VERSION}" \
     -c 'command -v remark'

@@ -48,6 +48,8 @@ jobs:
         env:
           # renovate: datasource=node-version depName=node
           NODE_VERSION: "26.15.1"
+          # renovate: datasource=github-releases depName=pnpm/pnpm
+          PNPM_VERSION: "12.30.1"
           # renovate: datasource=github-releases depName=astral-sh/uv
           UV_VERSION: "0.14.0"
           # renovate: datasource=github-releases depName=cli/cli
@@ -63,6 +65,7 @@ jobs:
           mise_toml: |
             [tools]
             node = "${{ env.NODE_VERSION }}"
+            pnpm = "${{ env.PNPM_VERSION }}"
             uv = "${{ env.UV_VERSION }}"
             gh = "${{ env.GH_VERSION }}"
             shellcheck = "${{ env.SHELLCHECK_VERSION }}"

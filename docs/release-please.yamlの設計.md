@@ -33,7 +33,7 @@ flowchart LR
 - `release-please` の [changelog.ts](https://github.com/googleapis/release-please/blob/main/src/updaters/changelog.ts#L22-L39) は `\n###? v?[0-9[]` のバージョン見出し位置だけを探して上に追記する実装のため、既存の箇条書き記号や太字を書き換えても次回のリリース生成に影響しない。
 - Release PR が開かれなかった実行では `prs` 出力が空になるため、mise・checkout・整形 step はすべてスキップされる。
 - `jdx/mise-action` は `actions/checkout` より前に実行し、一時生成される `mise.toml` が checkout 時のクリーンアップで消えて caller リポジトリの `mise.toml` を上書きしないようにしている。
-- `npx` によるパッケージ解決と `remark` の実行時は `env -u GH_TOKEN`・`NPM_CONFIG_IGNORE_SCRIPTS=true`・`NPM_CONFIG_LEGACY_PEER_DEPS=true` を付け、npm パッケージ側への GitHub App トークン漏洩・lifecycle script 実行・Renovate の更新順ズレによる `ERESOLVE` を防いでいる。
+- `pnpm dlx` によるパッケージ解決と `remark` の実行時は `env -u GH_TOKEN` と `PNPM_CONFIG_IGNORE_SCRIPTS=true` を付け、npm パッケージ側への GitHub App トークン漏洩と lifecycle script 実行を防いでいる。`pnpm` 標準の `strict-peer-dependencies: false` により、Renovate の更新順ズレでもレガシーフラグなしで実行できる。
 
 ## 入力
 
