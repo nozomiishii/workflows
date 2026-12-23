@@ -29,12 +29,21 @@ fi
 
 # caller の package.json と衝突しないよう RUNNER_TEMP で解決し、npm パッケージから GH_TOKEN と lifecycle script を隔離する
 bin=$(
-  cd "${RUNNER_TEMP}" && env -u GH_TOKEN NPM_CONFIG_IGNORE_SCRIPTS=true npx --yes \
+  cd "${RUNNER_TEMP}" && env -u GH_TOKEN PNPM_CONFIG_IGNORE_SCRIPTS=true pnpm --silent dlx \
     --package "remark-cli@${REMARK_CLI_VERSION}" \
-    --package "@nozomiishii/remark-config@${REMARK_CONFIG_VERSION}" \
+    --package "@nozomiishii/config@${CONFIG_VERSION}" \
     -c 'command -v remark'
 )
 pkg_node_modules="$(dirname "$(dirname "${bin}")")"
+# pnpm は依存をトップレベルへ hoist しないため、@nozomiishii/config の実体パス経由で remark-gfm を解決する
+remark_gfm=$(
+  env -u GH_TOKEN node --input-type=module -e '
+    import { realpathSync } from "node:fs";
+    import { createRequire } from "node:module";
+    const req = createRequire(realpathSync(process.argv[1]));
+    console.log(req.resolve("remark-gfm"));
+  ' "${pkg_node_modules}/@nozomiishii/config/package.json"
+)
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 gh_bin="$(command -v gh)"
 
@@ -64,7 +73,7 @@ for branch in "${branches[@]}"; do
   # remark で箇条書き記号・空行を整形し、unwrap-strong.js で太字ノードを平文へ展開する
   env -u GH_TOKEN "${bin}" \
     --no-config \
-    --use "${pkg_node_modules}/remark-gfm/index.js" \
+    --use "${remark_gfm}" \
     --use "${script_dir}/unwrap-strong.js" \
     --setting 'bullet:"-"' \
     --setting 'emphasis:"_"' \

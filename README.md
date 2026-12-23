@@ -22,9 +22,9 @@ Runs common checks in a single job (`recommended / required`). Caller repositori
 
 | Target | Trigger | Description |
 | --- | --- | --- |
-| PR title | `pull_request` | Auto-formats `Revert "..."` titles and checks Conventional Commits with [`@nozomiishii/commitlint-config`](https://github.com/nozomiishii/configs/tree/main/packages/commitlint-config) |
+| PR title | `pull_request` | Auto-formats `Revert "..."` titles and checks Conventional Commits with [`@nozomiishii/config/commitlint`](https://github.com/nozomiishii/config) |
 | Secrets | Always | Scans the repository with `@secretlint/quick-start` |
-| Markdown | Always (default) | Checks tracked `.md` files (excluding symlinks) with [`@nozomiishii/remark-config`](https://github.com/nozomiishii/configs/tree/main/packages/remark-config). Honors `.remarkrc.js` and `.remarkignore` when present |
+| Markdown | Always (default) | Checks tracked `.md` files (excluding symlinks) with [`@nozomiishii/config/remark`](https://github.com/nozomiishii/config). Honors `.remarkrc.js` and `.remarkignore` when present |
 | Workflows | `pull_request` (when `.github/**/*.{yaml,yml,sh}` changes) | Checks syntax and audits security with `actionlint`, `shellcheck`, and `zizmor` |
 
 Runs on `ubuntu-slim` by default. Specify `with: { runs-on: self-hosted }` in private repositories using self-hosted runners. Do not use self-hosted runners in public repositories per [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners); keep the default runner instead. Pass `with: { remark: false }` if the repository runs `remark` in its own workflow (for example, against an unreleased local preset).

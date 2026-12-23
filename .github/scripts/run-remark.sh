@@ -13,11 +13,11 @@ if (( ${#files[@]} == 0 )); then
   exit 0
 fi
 
-# caller の package.json (devEngines / engines) と衝突しないよう RUNNER_TEMP でパッケージを解決する
+# caller の package.json (devEngines / packageManager) と衝突しないよう RUNNER_TEMP でパッケージを解決する
 bin=$(
-  cd "${RUNNER_TEMP}" && npx --yes \
+  cd "${RUNNER_TEMP}" && PNPM_CONFIG_IGNORE_SCRIPTS=true pnpm --silent dlx \
     --package "remark-cli@${REMARK_CLI_VERSION}" \
-    --package "@nozomiishii/remark-config@${REMARK_CONFIG_VERSION}" \
+    --package "@nozomiishii/config@${CONFIG_VERSION}" \
     -c 'command -v remark'
 )
 pkg_node_modules="$(dirname "$(dirname "${bin}")")"
@@ -43,7 +43,7 @@ fi
 # ESM import 解決も効くよう、workspace の親に node_modules と既定 .remarkrc.js を配置する
 touch "${marker}"
 ln -sn "${pkg_node_modules}" "${parent_dir}/node_modules"
-printf 'export { default } from "@nozomiishii/remark-config";\n' > "${parent_dir}/.remarkrc.js"
+printf 'export { default } from "@nozomiishii/config/remark";\n' > "${parent_dir}/.remarkrc.js"
 
 # .remarkignore 対象ファイルを引数渡ししてもエラーにならないよう --silently-ignore を付ける
 "${bin}" --silently-ignore --no-stdout --quiet -- "${files[@]}"

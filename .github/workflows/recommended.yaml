@@ -48,14 +48,14 @@ jobs:
         env:
           # renovate: datasource=node-version depName=node
           NODE_VERSION: "26.15.1"
+          # renovate: datasource=github-releases depName=pnpm/pnpm
+          PNPM_VERSION: "12.30.1"
           # renovate: datasource=github-releases depName=astral-sh/uv
           UV_VERSION: "0.14.0"
           # renovate: datasource=github-releases depName=cli/cli
           GH_VERSION: "2.108.0"
           # renovate: datasource=github-releases depName=koalaman/shellcheck
           SHELLCHECK_VERSION: "0.12.0"
-          # renovate: datasource=npm depName=@nozomiishii/commitlint-config
-          COMMITLINT_CONFIG_VERSION: "2.11.0"
           # renovate: datasource=github-releases depName=kjanat/actionlint
           ACTIONLINT_VERSION: "1.17.1"
         with:
@@ -65,11 +65,10 @@ jobs:
           mise_toml: |
             [tools]
             node = "${{ env.NODE_VERSION }}"
+            pnpm = "${{ env.PNPM_VERSION }}"
             uv = "${{ env.UV_VERSION }}"
             gh = "${{ env.GH_VERSION }}"
             shellcheck = "${{ env.SHELLCHECK_VERSION }}"
-            # 個人パッケージは aube のダウンロード数ゲートに掛かり、runner では確認プロンプトが user aborted になる
-            "npm:@nozomiishii/commitlint-config" = { version = "${{ env.COMMITLINT_CONFIG_VERSION }}", allow_low_downloads = true }
             "github:kjanat/actionlint" = "${{ env.ACTIONLINT_VERSION }}"
 
       # checkout されるのは caller リポジトリのみのため、このリポジトリの
@@ -109,6 +108,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
+          # renovate: datasource=npm depName=@commitlint/cli
+          COMMITLINT_CLI_VERSION: "21.3.0"
+          # renovate: datasource=npm depName=@nozomiishii/config
+          CONFIG_VERSION: "1.0.0"
         run: bash "${RUNNER_TEMP}/workflows/.github/scripts/validate-pr-title.sh"
 
       # ----------------------------------------------------------------
@@ -131,8 +134,8 @@ jobs:
         env:
           # renovate: datasource=npm depName=remark-cli
           REMARK_CLI_VERSION: "12.0.1"
-          # renovate: datasource=npm depName=@nozomiishii/remark-config
-          REMARK_CONFIG_VERSION: "2.11.0"
+          # renovate: datasource=npm depName=@nozomiishii/config
+          CONFIG_VERSION: "1.0.0"
         run: bash "${RUNNER_TEMP}/workflows/.github/scripts/run-remark.sh"
 
       # ----------------------------------------------------------------
