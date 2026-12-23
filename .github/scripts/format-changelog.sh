@@ -29,9 +29,9 @@ fi
 
 # caller の package.json と衝突しないよう RUNNER_TEMP で解決し、npm パッケージから GH_TOKEN と lifecycle script を隔離する
 bin=$(
-  cd "${RUNNER_TEMP}" && env -u GH_TOKEN NPM_CONFIG_IGNORE_SCRIPTS=true npx --yes \
+  cd "${RUNNER_TEMP}" && env -u GH_TOKEN NPM_CONFIG_IGNORE_SCRIPTS=true NPM_CONFIG_LEGACY_PEER_DEPS=true npx --yes \
     --package "remark-cli@${REMARK_CLI_VERSION}" \
-    --package "remark-gfm@${REMARK_GFM_VERSION}" \
+    --package "@nozomiishii/config@${CONFIG_VERSION}" \
     -c 'command -v remark'
 )
 pkg_node_modules="$(dirname "$(dirname "${bin}")")"
