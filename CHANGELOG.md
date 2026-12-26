@@ -2,12 +2,11 @@
 
 ## [5.0.1](https://github.com/nozomiishii/workflows/compare/v5.0.0...v5.0.1) (2026-12-26)
 
-
 ### Miscellaneous
 
-* remove unused empty hook configs ([#258](https://github.com/nozomiishii/workflows/issues/258)) ([36f4337](https://github.com/nozomiishii/workflows/commit/36f4337319e9207aef58c1ca708cfe04445a56a1))
-* update dependency @nozomiishii/config to v1.0.1 ([#255](https://github.com/nozomiishii/workflows/issues/255)) ([977b438](https://github.com/nozomiishii/workflows/commit/977b43861807d1e076b23d9811b7c108d05558b6))
-* update dependency @nozomiishii/config to v1.1.0 ([#259](https://github.com/nozomiishii/workflows/issues/259)) ([598998b](https://github.com/nozomiishii/workflows/commit/598998bc35d1040c2fd512b47399c463af8cca16))
+- remove unused empty hook configs ([#258](https://github.com/nozomiishii/workflows/issues/258)) ([36f4337](https://github.com/nozomiishii/workflows/commit/36f4337319e9207aef58c1ca708cfe04445a56a1))
+- update dependency @nozomiishii/config to v1.0.1 ([#255](https://github.com/nozomiishii/workflows/issues/255)) ([977b438](https://github.com/nozomiishii/workflows/commit/977b43861807d1e076b23d9811b7c108d05558b6))
+- update dependency @nozomiishii/config to v1.1.0 ([#259](https://github.com/nozomiishii/workflows/issues/259)) ([598998b](https://github.com/nozomiishii/workflows/commit/598998bc35d1040c2fd512b47399c463af8cca16))
 
 ## [5.0.0](https://github.com/nozomiishii/workflows/compare/v4.8.0...v5.0.0) (2026-12-23)
 
